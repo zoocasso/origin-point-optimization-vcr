@@ -1,5 +1,7 @@
 # Origin Point Optimization for Volumetric Computational Reconstruction
 
+[![tests](https://github.com/zoocasso/origin-point-optimization-vcr/actions/workflows/ci.yml/badge.svg)](https://github.com/zoocasso/origin-point-optimization-vcr/actions/workflows/ci.yml)
+
 Python implementation of two of my first-author conference papers on the quantization error of volumetric computational reconstruction (VCR) in integral imaging:
 
 - *Image Enhancement of Volumetric Computational Reconstruction Using Origin Point Optimization* — ITC-CSCC 2025 (Seoul)
