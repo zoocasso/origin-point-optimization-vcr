@@ -73,19 +73,31 @@ def reconstruct(images, shifts_x, shifts_y):
     return canvas / np.maximum(count, 1)[..., None]
 
 
+def footprint(image, shifts_x, shifts_y, column, row, size):
+    """Region of a reconstruction covered by elemental image (row, column), of the given (height, width)."""
+    y0, x0 = int(shifts_y[row]), int(shifts_x[column])
+    return image[y0:y0 + size[0], x0:x0 + size[1]]
+
+
+def method_shifts(lx, ly, shift_x, shift_y, method, origin=(0, 0)):
+    """Column and row offsets (sx, sy) of ``method`` in {"fixed", "nonuniform", "relocated"}.
+
+    ``origin`` is (Px, Py) and is only used by the relocated method.
+    """
+    if method == "fixed":
+        return shifts_fixed(lx, shift_x), shifts_fixed(ly, shift_y)
+    if method == "nonuniform":
+        return shifts_nonuniform(lx, shift_x), shifts_nonuniform(ly, shift_y)
+    if method == "relocated":
+        return shifts_relocated(lx, shift_x, origin[0]), shifts_relocated(ly, shift_y, origin[1])
+    raise ValueError(f"unknown method: {method}")
+
+
 def reconstruct_method(images, shift_x, shift_y, method, origin=(0, 0)):
     """Reconstruct with ``method`` in {"fixed", "nonuniform", "relocated"}.
 
     ``origin`` is (Px, Py) and is only used by the relocated method.
     """
     ly, lx = np.asarray(images).shape[:2]
-    if method == "fixed":
-        sx, sy = shifts_fixed(lx, shift_x), shifts_fixed(ly, shift_y)
-    elif method == "nonuniform":
-        sx, sy = shifts_nonuniform(lx, shift_x), shifts_nonuniform(ly, shift_y)
-    elif method == "relocated":
-        sx = shifts_relocated(lx, shift_x, origin[0])
-        sy = shifts_relocated(ly, shift_y, origin[1])
-    else:
-        raise ValueError(f"unknown method: {method}")
+    sx, sy = method_shifts(lx, ly, shift_x, shift_y, method, origin)
     return reconstruct(images, sx, sy)
