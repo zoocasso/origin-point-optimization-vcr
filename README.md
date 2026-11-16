@@ -10,29 +10,11 @@ Code for two of my first-author papers: the origin image that reduces the quanti
 
 <sub>Left: E(P) for 9 elemental images at the 2026 simulation setting (shift S = 10.4167 px), computed with `origin.quantization_errors(9, 10.4167)`; origins 3 and 5 tie (see [Notes](#notes)). Right: CPU times reported in the ITC-CSCC 2026 paper; the iterative total is 81 × one reconstruction, not a measurement.</sub>
 
-```mermaid
-flowchart LR
-    ei["Elemental images<br/>9 × 9 grid"]:::ext
-    cam["Camera parameters<br/>pitch, focal length,<br/>sensor size, depth"]:::ext
-    it["2025 · iterative search<br/>81 full reconstructions,<br/>the best one kept"]:::rs
-    acc["2026 · accelerated search<br/>argmin E(P) per axis<br/>from the parameters"]:::rs
-    vcr["VCR with the chosen origin<br/>one reconstruction"]:::rs
-    out["Depth plane<br/>PSNR · SSIM · MSE"]:::ext
-    ei --> it
-    cam --> acc
-    it -->|"origin"| vcr
-    acc -->|"origin"| vcr
-    ei --> vcr
-    vcr --> out
-    classDef rs fill:#F3EEFE,stroke:#6338D6,stroke-width:2px,color:#0B0D12
-    classDef ext fill:#FFFFFF,stroke:#CBD1DA,stroke-width:1px,color:#3F4654
-```
+<img src="docs/diagram.png" alt="The 2025 iterative search and the 2026 accelerated search both choose the origin for one VCR reconstruction" width="820">
 
 <sub>Violet: my research and this code · white: inputs and outputs.</sub>
 
-## At a glance
-
-| | |
+| At&nbsp;a&nbsp;glance | |
 | :--- | :--- |
 | **What** | Python implementation of my two first-author conference papers on the quantization error of VCR in integral imaging |
 | **My part** | First author of both papers; author of this code |

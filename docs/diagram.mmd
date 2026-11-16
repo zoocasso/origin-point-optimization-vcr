@@ -1,0 +1,15 @@
+flowchart LR
+    ei["Elemental images<br/>9 × 9 grid"]:::ext
+    cam["Camera parameters<br/>pitch, focal length,<br/>sensor size, depth"]:::ext
+    it["2025 · iterative search<br/>81 full reconstructions,<br/>the best one kept"]:::rs
+    acc["2026 · accelerated search<br/>argmin E(P) per axis<br/>from the parameters"]:::rs
+    vcr["VCR with the chosen origin<br/>one reconstruction"]:::rs
+    out["Depth plane<br/>PSNR · SSIM · MSE"]:::ext
+    ei --> it
+    cam --> acc
+    it -->|"origin"| vcr
+    acc -->|"origin"| vcr
+    ei --> vcr
+    vcr --> out
+    classDef rs fill:#F3EEFE,stroke:#6338D6,stroke-width:2px,color:#0B0D12
+    classDef ext fill:#FFFFFF,stroke:#CBD1DA,stroke-width:1px,color:#3F4654
