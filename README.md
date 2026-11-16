@@ -6,6 +6,10 @@ Code for two of my first-author papers: the origin image that reduces the quanti
 
 **Write-up:** [English](https://zoocasso.github.io/en/research/origin-point/) · [한국어](https://zoocasso.github.io/research/origin-point/)
 
+<img src="docs/origin-usaf.gif" alt="A 1951 USAF resolution chart reconstructed with a fixed origin (blurred bar groups) and with the optimized origin (sharp bar groups), alternating" width="420">
+
+<sub>A 1951 USAF resolution chart reconstructed from 9 × 9 elemental images with a fixed origin and with the optimized origin: panels (a) and (d) of Fig. 6 in my ITC-CSCC 2026 paper.</sub>
+
 <img src="docs/origin-figure.png" alt="Left: total rounding error E(P) for each of 9 origin images, lowest at origins 3 and 5. Right: 25.45 s (estimate) for the iterative search against 0.31 s for the accelerated method" width="820">
 
 <sub>Left: E(P) for 9 elemental images at the 2026 simulation setting (shift S = 10.4167 px), computed with `origin.quantization_errors(9, 10.4167)`; origins 3 and 5 tie (see [Notes](#notes)). Right: CPU times reported in the ITC-CSCC 2026 paper; the iterative total is 81 × one reconstruction, not a measurement.</sub>
