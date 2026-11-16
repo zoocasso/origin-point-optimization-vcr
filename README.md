@@ -2,8 +2,13 @@
 
 [![tests](https://github.com/zoocasso/origin-point-optimization-vcr/actions/workflows/ci.yml/badge.svg)](https://github.com/zoocasso/origin-point-optimization-vcr/actions/workflows/ci.yml)
 
-Code for two of my first-author papers: the origin image that reduces the quantization error of volumetric computational reconstruction (VCR) is computed from the camera parameters, so 81 reconstructions become 1.<br>
-1저자 논문 2편의 코드입니다. 체적 컴퓨터 재생(VCR)의 양자화 오차를 줄이는 원점을 카메라 파라미터로 계산해, 원점을 고르는 데 드는 재구성을 81번에서 1번으로 줄였습니다.
+Code for two of my first-author papers: the origin image that reduces the quantization error of volumetric computational reconstruction (VCR) is computed from the camera parameters, so 81 reconstructions become 1.
+
+**Write-up:** [English](https://zoocasso.github.io/en/research/origin-point/) · [한국어](https://zoocasso.github.io/research/origin-point/)
+
+<img src="docs/origin-figure.png" alt="Left: total rounding error E(P) for each of 9 origin images, lowest at origins 3 and 5. Right: 25.45 s (estimate) for the iterative search against 0.31 s for the accelerated method" width="820">
+
+<sub>Left: E(P) for 9 elemental images at the 2026 simulation setting (shift S = 10.4167 px), computed with `origin.quantization_errors(9, 10.4167)`; origins 3 and 5 tie (see [Notes](#notes)). Right: CPU times reported in the ITC-CSCC 2026 paper; the iterative total is 81 × one reconstruction, not a measurement.</sub>
 
 ```mermaid
 flowchart LR
@@ -23,9 +28,11 @@ flowchart LR
     classDef ext fill:#FFFFFF,stroke:#CBD1DA,stroke-width:1px,color:#3F4654
 ```
 
-<sub>Violet: my research and this code · white: inputs and outputs. 보라: 제 연구와 이 코드 · 흰색: 입력과 출력.</sub>
+<sub>Violet: my research and this code · white: inputs and outputs.</sub>
 
-| At a glance | |
+## At a glance
+
+| | |
 | :--- | :--- |
 | **What** | Python implementation of my two first-author conference papers on the quantization error of VCR in integral imaging |
 | **My part** | First author of both papers; author of this code |
@@ -33,12 +40,18 @@ flowchart LR
 | **Numbers** | Origin search: 81 reconstructions → 1 (paper: 0.31 s against an estimated 25.45 s on CPU, 0.0057 s on GPU) |
 | **Stack** | Python, NumPy, OpenCV, scikit-image, CuPy (optional), pytest, ruff |
 | **Run · tests** | [Usage](#usage) · 21 tests, run with ruff on GitHub Actions |
-| **Write-up** | [zoocasso.github.io/en/research/origin-point](https://zoocasso.github.io/en/research/origin-point/) · [한국어 요약](#한국어) |
 
 The papers:
 
 - *Image Enhancement of Volumetric Computational Reconstruction Using Origin Point Optimization* — ITC-CSCC 2025 (Seoul)
 - *Accelerated Origin Point Optimization for Volumetric Computational Reconstruction* — ITC-CSCC 2026 (Bangkok)
+
+## Key points
+
+- **The error is known before reconstructing.** The rounding error $E(P)$ of every candidate origin depends only on the camera parameters, so the origin is chosen per axis without touching the images: one reconstruction instead of 81 (paper: 0.31 s against an estimated 25.45 s on CPU).
+- **Moving the origin improves the image.** In the 2025 simulation the optimized origin gives about 40 % lower MSE than nonuniform VCR (5.5078 → 3.3410).
+- **Where the two searches can differ is documented.** They optimize different quantities: the paper's experiments found the same origin, and a synthetic test here shows a case where they do not. $E(P)$ has mirror ties, and the function returns the smallest tied index.
+- **The paper's evaluation can be rerun.** `metrics.compare_itc_cscc_2025` and `evaluate.py --protocol itc-cscc-2025` reproduce the 2025 evaluation, and `benchmark.py --iterative` times the full iterative search instead of estimating it.
 
 ## Idea
 
@@ -158,20 +171,6 @@ result = reconstruct_method(images, s, s, "relocated", origin=(px, py))
 ## Tested
 
 macOS 26 on an Apple M1, Python 3.12, numpy 2.5.4, opencv-python 5.0.0, scikit-image 0.26.0, pytest 9.1.1: `pytest` passes 21 tests, and GitHub Actions runs them with ruff on Ubuntu with Python 3.12. Among them, `test_errors_match_prefix_sum_random` checks that every $E(P)$ equals the prefix-sum formula of the first research script (re-implemented in the test) in 10,000 seeded random cases.
-
-## 한국어
-
-| 한눈에 보기 | |
-| :--- | :--- |
-| **무엇** | 집적영상의 체적 컴퓨터 재생(VCR) 양자화 오차를 다룬 1저자 학회 논문 2편의 Python 구현 |
-| **제가 한 일** | 두 논문의 1저자, 이 코드의 작성자 |
-| **다른 사람** | 논문 공저자: Gilsu Yeo(2025), 조명진, 이민철(지도교수) |
-| **수치** | 원점 탐색: 재구성 81번 → 1번(논문: CPU 0.31 s, 반복 탐색은 25.45 s로 추정한 값, GPU 0.0057 s) |
-| **기술** | Python, NumPy, OpenCV, scikit-image, CuPy(선택), pytest, ruff |
-| **실행·테스트** | [Usage](#usage) · 테스트 21개, GitHub Actions에서 ruff와 함께 실행 |
-| **상세** | [zoocasso.github.io/research/origin-point](https://zoocasso.github.io/research/origin-point/) |
-
-VCR은 요소 영상을 이동해 겹쳐 평균하는 방식으로 한 깊이 평면을 재구성합니다. 이상적인 이동량은 실수이지만 영상은 정수 픽셀에만 놓을 수 있어 위치마다 반올림 오차가 생기고, 그 총합은 어느 영상을 원점으로 두느냐에 따라 달라집니다. 2025년 논문은 후보 원점마다 재구성해 가장 좋은 영상을 골랐고(9 × 9면 81번), 2026년 논문은 오차 $E(P)$가 카메라 파라미터만으로 계산된다는 점을 써서 영상 없이 축마다 원점을 고릅니다. 논문 실험에서는 반복 탐색과 같은 원점을 찾았지만, 두 방법이 최적화하는 양이 달라 일반적으로 보장되지는 않습니다([Notes](#notes)).
 
 ## License
 
