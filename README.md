@@ -4,7 +4,7 @@
 
 Code for two of my first-author papers: the origin image that reduces the quantization error of volumetric computational reconstruction (VCR) is computed from the camera parameters, so 81 reconstructions become 1.
 
-**Write-up:** [English](https://zoocasso.github.io/en/research/origin-point/) · [한국어](https://zoocasso.github.io/research/origin-point/)
+**Write-up:** [English](https://zoocasso.github.io/en/research/lens-array/#papers) · [한국어](https://zoocasso.github.io/kr/research/lens-array/#papers)
 
 <img src="docs/origin-usaf.gif" alt="A 1951 USAF resolution chart reconstructed with a fixed origin (blurred bar groups) and with the optimized origin (sharp bar groups), alternating" width="420">
 
