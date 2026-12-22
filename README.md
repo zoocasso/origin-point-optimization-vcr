@@ -4,7 +4,7 @@
 
 Code for two of my first-author papers: the origin image that reduces the quantization error of volumetric computational reconstruction (VCR) is computed from the camera parameters, so 81 reconstructions become 1.
 
-**Write-up:** [English](https://zoocasso.github.io/en/research/lens-array/#papers) · [한국어](https://zoocasso.github.io/kr/research/lens-array/#papers)
+**Write-up:** [English](https://zoocasso.github.io/en/research/origin-point/) · [한국어](https://zoocasso.github.io/kr/research/origin-point/)
 
 <img src="docs/origin-usaf.gif" alt="A 1951 USAF resolution chart reconstructed with a fixed origin (blurred bar groups) and with the optimized origin (sharp bar groups), alternating" width="420">
 
@@ -33,9 +33,9 @@ The papers:
 
 ## Key points
 
-- **The error is known before reconstructing.** The rounding error $E(P)$ of every candidate origin depends only on the camera parameters, so the origin is chosen per axis without touching the images: one reconstruction instead of 81 (paper: 0.31 s against an estimated 25.45 s on CPU).
-- **Moving the origin improves the image.** In the 2025 simulation the optimized origin gives about 40 % lower MSE than nonuniform VCR (5.5078 → 3.3410).
-- **The paper's evaluation can be rerun.** `metrics.compare_itc_cscc_2025` and `evaluate.py --protocol itc-cscc-2025` reproduce the 2025 evaluation, and `benchmark.py --iterative` times the full iterative search instead of estimating it.
+- **The error is known before reconstructing.** The rounding error of every candidate origin depends only on the camera parameters, so the origin is chosen without touching the images.
+- **Moving the origin improves the image.** In the 2025 simulation the optimized origin gives about 40 % lower MSE than nonuniform VCR.
+- **The paper's evaluation can be rerun.** `evaluate.py --protocol itc-cscc-2025` reproduces the 2025 evaluation, and `benchmark.py --iterative` times the full iterative search instead of estimating it.
 
 ## Idea
 
@@ -56,7 +56,7 @@ The total quantization error depends on which image is the origin:
 $$E(P) = \sum_{k=0}^{L-1} \left| (k-P)S - \mathrm{round}\big((k-P)S\big) \right|, \qquad P^{*} = \arg\min_{P \in \{0,\dots,L-1\}} E(P)$$
 
 - **2025 (iterative):** reconstruct with every candidate origin and keep the best image, which takes $L_x \times L_y$ full reconstructions.
-- **2026 (accelerated):** $E(P)$ needs only the camera parameters, so $P^{*}$ is found per axis without touching the images. In the paper's experiments it found the same origin as the iterative search, with one reconstruction.
+- **2026 (accelerated):** compute $P^{*}$ from $E(P)$, per axis, and reconstruct once.
 
 ## Results reported in the papers
 
@@ -64,7 +64,7 @@ ITC-CSCC 2025 measured image quality; ITC-CSCC 2026 measured speed.
 
 ### ITC-CSCC 2025 — moving the origin improves image quality
 
-The paper compares each reconstruction with the central elemental image (PSNR in colour, SSIM and MSE in grayscale). In the simulation, the optimized origin gives about 40 % lower MSE than nonuniform VCR (5.5078 → 3.3410).
+The paper compares each reconstruction with the central elemental image (PSNR in colour, SSIM and MSE in grayscale).
 
 Simulation with a 1951 USAF chart rendered in Unity: 9 × 9 elemental images of 3000 × 3000 px, object at 3,100 mm.
 
@@ -95,7 +95,7 @@ Time for 9 × 9 elemental images of 1000 × 1000 px, as reported in the paper (T
 | Iterative, GPU (CuPy, RTX 3090) | 0.0055 s | 81 reconstructions | 0.4455 s (estimate) |
 | Accelerated, GPU (CuPy, RTX 3090) | 0.0055 s | 0.0002 s | 0.0057 s |
 
-The iterative totals are 81 × the single-reconstruction time (25.4502 = 81 × 0.3142, 0.4455 = 81 × 0.0055). `python benchmark.py --iterative` runs and times the full iterative search, with a PSNR score for each candidate: in one run on an Apple M1 CPU it took 57.3 s, while the accelerated method needs a single reconstruction (0.599 s in the same run).
+The iterative totals are 81 × the single-reconstruction time. `python benchmark.py --iterative` runs and times the full iterative search, with a PSNR score for each candidate: in one run on an Apple M1 CPU it took 57.3 s, while the accelerated method needs a single reconstruction (0.599 s in the same run).
 
 ## Files
 
@@ -152,7 +152,7 @@ result = reconstruct_method(images, s, s, "relocated", origin=(px, py))
 
 ## Tested
 
-macOS 26 on an Apple M1, Python 3.12, numpy 2.5.4, opencv-python 5.0.0, scikit-image 0.26.0, pytest 9.1.1: `pytest` passes 21 tests, and GitHub Actions runs them with ruff on Ubuntu with Python 3.12. Among them, `test_errors_match_prefix_sum_random` checks that every $E(P)$ equals the prefix-sum formula of the first research script (re-implemented in the test) in 10,000 seeded random cases.
+GitHub Actions runs the 21 tests with ruff on every push. Among them, `test_errors_match_prefix_sum_random` checks that every $E(P)$ equals the prefix-sum formula of the first research script (re-implemented in the test) in 10,000 seeded random cases.
 
 ## License
 
